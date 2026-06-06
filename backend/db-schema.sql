@@ -1,0 +1,87 @@
+CREATE DATABASE IF NOT EXISTS elearning_db CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE elearning_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('student','professor','admin') NOT NULL DEFAULT 'student',
+  avatar VARCHAR(255) DEFAULT NULL,
+  bio TEXT DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS formations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  description TEXT DEFAULT NULL,
+  thumbnail VARCHAR(255) DEFAULT NULL,
+  level VARCHAR(50) DEFAULT NULL,
+  category VARCHAR(100) DEFAULT NULL,
+  professor_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (professor_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS cours (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  formation_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT DEFAULT NULL,
+  type VARCHAR(50) DEFAULT NULL,
+  file_url VARCHAR(255) DEFAULT NULL,
+  duration INT DEFAULT 0,
+  order_index INT DEFAULT 0,
+  module VARCHAR(100) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (formation_id) REFERENCES formations(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS enrollments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  formation_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_enrollment (student_id, formation_id),
+  FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (formation_id) REFERENCES formations(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS ratings (
+  student_id INT NOT NULL,
+  formation_id INT NOT NULL,
+  rating TINYINT NOT NULL,
+  PRIMARY KEY (student_id, formation_id),
+  FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (formation_id) REFERENCES formations(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS progress (
+  student_id INT NOT NULL,
+  cours_id INT NOT NULL,
+  completed TINYINT(1) NOT NULL DEFAULT 0,
+  last_watched_at TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (student_id, cours_id),
+  FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (cours_id) REFERENCES cours(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS commentaires (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  cours_id INT NOT NULL,
+  content TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (cours_id) REFERENCES cours(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  professor_id INT NOT NULL,
+  message TEXT NOT NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (professor_id) REFERENCES users(id) ON DELETE CASCADE
+);
